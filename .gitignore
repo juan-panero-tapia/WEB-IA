@@ -1,0 +1,45 @@
+# ─────────────────────────────────────────────────────────────
+# Secretos y configuración local  (NUNCA deben entrar al repo)
+# ─────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ─────────────────────────────────────────────────────────────
+# Dependencias y artefactos de build
+# ─────────────────────────────────────────────────────────────
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+.next/
+
+# ─────────────────────────────────────────────────────────────
+# Datos y material pesado (no es código)
+# academia/ = cursos, vídeos y exports de entrenamiento (~2 GB)
+# ─────────────────────────────────────────────────────────────
+academia/
+data/
+backups/
+*.sql.gz
+
+# ─────────────────────────────────────────────────────────────
+# Backups y temporales
+# ─────────────────────────────────────────────────────────────
+*.bak
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Builds de plantillas Vite (artefactos, no codigo fuente)
+dist-*/
+project/frontend/dist-trainingpeaks/

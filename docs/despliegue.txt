@@ -1,0 +1,16 @@
+Usa `docs/INDEX.md` como punto de entrada y `docs/guia-definitiva.md` como guia extensa.
+
+Despliega desde codigo fuente y no elimines los volumenes de datos.
+Incluye tambien las carpetas `docs/` y `scripts/` en el traslado.
+El script maestro ya limpia las imagenes del proyecto antes de reconstruir para evitar conflictos de tags.
+
+1. Descomprime el zip y entra en el directorio.
+2. Crea `project/.env` desde `project/.env.example`.
+3. Copia `SECRET_KEY` del backup anterior si necesitas conservar credenciales cifradas.
+4. Anade `DEEPSEEK_API_KEY` a `project/.env` si usas una clave global.
+5. Despliega desde codigo fuente:
+   `.\scripts\script-maestro.ps1 -Engine podman -Action up -Source code`
+6. Restaura usuarios y configuracion si aplica:
+   `.\scripts\restore-users-config-backup.ps1 -Engine podman -BackupName users-config_20260617-153414`
+
+Si `DEEPSEEK_API_KEY` estaba vacia en el origen, anadela en `project/.env` o configúrala despues desde la UI de administracion.

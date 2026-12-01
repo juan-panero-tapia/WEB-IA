@@ -1,0 +1,92 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cycling}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-cycling_platform}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    networks:
+      - dev
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - dev
+
+  backend:
+    image: juan-cycling-platform-backend-dev:latest
+    build:
+      context: ./backend
+      target: dev
+    env_file: .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - dev
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+  celery-worker:
+    image: juan-cycling-platform-celery-worker-dev:latest
+    build:
+      context: ./backend
+      target: dev
+    env_file: .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - dev
+    volumes:
+      - ./backend:/app
+    command: celery -A app.celery_app:celery_app worker --loglevel=debug
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    networks:
+      - dev
+    command: sh -c "npm install && npm run dev -- --host"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://backend:8000
+
+  minio:
+    image: minio/minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-changeme}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data_dev:/data
+    networks:
+      - dev
+    command: server /data --console-address ":9001"
+
+networks:
+  dev:
+
+volumes:
+  postgres_data_dev:
+  minio_data_dev:

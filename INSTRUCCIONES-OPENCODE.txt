@@ -1,0 +1,99 @@
+========================================================
+  NTT HEALTH & SPORT — INSTRUCCIONES PARA OPENCODE
+  Fecha backup: 2026-07-27
+========================================================
+
+Copia este texto y pegalo en OpenCode del nuevo equipo.
+
+--------------------------------------------------------
+MENSAJE PARA OPENCODE:
+--------------------------------------------------------
+
+Tengo un proyecto de plataforma de ciclismo y salud llamado
+"NTT Health & Sport" que quiero desplegar en este equipo.
+
+El stack es:
+- Backend: FastAPI + Python (imagen: juan-cycling-platform-backend)
+- Frontend: React + Vite (imagen: juan-cycling-platform-frontend)
+- Base de datos: PostgreSQL 16
+- Cola de tareas: Redis + Celery (worker y beat)
+- Almacenamiento: MinIO
+- Proxy: Nginx en puerto 8080
+- Orquestacion: podman-compose (NO docker-compose)
+
+El proyecto esta en:
+  Windows: C:\Users\TU_USUARIO\Documents\web-ia
+  WSL:     /mnt/c/Users/TU_USUARIO/Documents/web-ia
+
+Sustituye TU_USUARIO por el nombre de usuario de Windows
+de este equipo en todos los comandos de abajo.
+
+Dentro hay un archivo docker-compose.yml que define todos
+los servicios.
+
+IMPORTANTE sobre el entorno:
+- Usamos Podman (NO Docker)
+- podman-compose solo funciona desde WSL como root:
+  wsl -u root -e bash -c "cd '/mnt/c/Users/TU_USUARIO/Documents/web-ia' && podman-compose ..."
+- Para recrear un contenedor con imagen nueva hay que hacer
+  stop + rm + run (podman restart NO actualiza la imagen)
+- El WSL es Fedora (podman-machine-default)
+- El frontend se sirve en localhost:8080 (nginx)
+
+Pasos que necesito que hagas:
+
+1. Construir todas las imagenes:
+   wsl -u root -e bash -c "cd '/mnt/c/Users/TU_USUARIO/Documents/web-ia' && podman-compose build 2>&1"
+
+2. Levantar servicios base (postgres, redis, minio):
+   wsl -u root -e bash -c "cd '/mnt/c/Users/TU_USUARIO/Documents/web-ia' && podman-compose up -d postgres redis minio 2>&1"
+   Esperar 15 segundos.
+
+3. Restaurar la base de datos. El archivo ntt-db-2026-07-27.sql.gz
+   esta en la misma carpeta donde extrajiste el proyecto.
+   Ejecuta esto (ajusta la ruta del .sql.gz):
+   - wsl -u root -e bash -c "zcat '/mnt/c/Users/TU_USUARIO/Documents/ntt-db-2026-07-27.sql.gz' | podman exec -i cycling-platform-postgres psql -U cycling -d cycling_platform"
+
+4. Levantar todos los servicios:
+   wsl -u root -e bash -c "cd '/mnt/c/Users/TU_USUARIO/Documents/web-ia' && podman-compose up -d 2>&1"
+
+5. Verificar que http://localhost:8080 carga la landing page
+   y que el login funciona con:
+   - Email: roval@xfragil.org
+   - Password: Juanpa-00
+
+El archivo .env ya esta incluido en el proyecto con todas
+las variables configuradas, no hace falta tocarlo.
+
+Si el frontend no refleja cambios despues de un rebuild,
+hay que recrear el contenedor manualmente:
+  podman stop cycling-platform-frontend
+  podman rm cycling-platform-frontend
+  podman run -d --name cycling-platform-frontend \
+    --network cycling-platform-internal \
+    --restart unless-stopped \
+    localhost/juan-cycling-platform-frontend:latest
+
+--------------------------------------------------------
+ESTRUCTURA DE CONTENEDORES (para referencia):
+--------------------------------------------------------
+
+cycling-platform-postgres       postgres:16
+cycling-platform-redis          redis:7-alpine
+cycling-platform-minio          minio/minio
+cycling-platform-backend        juan-cycling-platform-backend
+cycling-platform-celery-worker  juan-cycling-platform-celery-worker
+cycling-platform-celery-beat    juan-cycling-platform-celery-beat
+cycling-platform-frontend       juan-cycling-platform-frontend
+cycling-platform-nginx          nginx:alpine  -> puerto 8080
+
+Red interna: cycling-platform-internal (bridge)
+
+--------------------------------------------------------
+USUARIO INCLUIDO EN LA BASE DE DATOS:
+--------------------------------------------------------
+
+Email:    roval@xfragil.org
+Password: Juanpa-00
+
+========================================================

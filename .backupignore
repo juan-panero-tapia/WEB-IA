@@ -1,0 +1,62 @@
+# Excluir node_modules
+node_modules/
+**/node_modules/
+
+# Excluir archivos de construcción
+dist/
+build/
+**/dist/
+**/build/
+
+# Excluir cache
+.cache/
+**/.cache/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Excluir .git (histórico completo)
+.git/
+
+# Excluir backups previos
+_backup/
+backups/
+*.bak
+
+# Excluir logs
+*.log
+logs/
+**/logs/
+
+# Excluir imágenes temporales
+temp_test.png
+
+# Excluir datos sensibles
+.env.local
+
+# Excluir archivos grandes de datos (opcional)
+cycling-data/@entrenos/*.csv
+cycling-data/*.png
+
+# Excluir virtual environments Python
+venv/
+.venv/
+env/
+
+# Excluir archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Excluir archivos de IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Excluir archivos temporales
+tmp/
+temp/
+*.tmp

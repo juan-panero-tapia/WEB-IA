@@ -1,0 +1,68 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Node modules (se instalan en build)
+**/node_modules
+**/dist
+**/.next
+
+# Python cache
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.Python
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# IDEs
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+**/.npm
+**/.eslintcache
+
+# Test coverage
+**/coverage
+**/.coverage
+**/htmlcov
+
+# Backup files
+**/backup
+**/_backup
+*.bak
+
+# Docker
+docker-compose.dev.yml
+Dockerfile.dev
+
+# Env files (se copian explícitamente)
+.env
+.env.local
+.env.*.local
+
+# Docs y scripts (los incluiremos en el zip directamente)
+# pero no necesitan estar en las imágenes Docker
+docs/
+scripts/
+
+# Temporal
+**/tmp
+**/temp
+**/.cache
+
+# Build artifacts
+**/build
+**/out

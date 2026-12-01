@@ -1,0 +1,141 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+
+  minio:
+    image: minio/minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_data:/data
+    networks:
+      - internal
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "localhost", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      retries: 5
+
+  backend:
+    image: juan-cycling-platform-backend:latest
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - internal
+    volumes:
+      - ../scripts:/workspace/scripts:ro
+    # entrypoint runs migrations then starts gunicorn
+    entrypoint: ["/app/entrypoint.sh"]
+
+  celery-worker:
+    image: juan-cycling-platform-celery-worker:latest
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    volumes:
+      - ../scripts:/workspace/scripts:ro
+    command: celery -A app.celery_app:celery_app worker --loglevel=info
+
+  celery-beat:
+    image: juan-cycling-platform-celery-beat:latest
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    command: celery -A app.celery_app:celery_app beat --loglevel=info
+
+  frontend:
+    image: juan-cycling-platform-frontend:latest
+    build: ./frontend
+    restart: unless-stopped
+    networks:
+      - internal
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf.docker:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - internal
+
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    restart: unless-stopped
+    ports:
+      - "8081:81"
+      - "8082:80"
+      - "4443:443"
+    volumes:
+      - nginx_proxy_manager_data:/data
+      - nginx_proxy_manager_letsencrypt:/etc/letsencrypt
+    networks:
+      - internal
+
+networks:
+  internal:
+
+volumes:
+  postgres_data:
+    external: true
+  minio_data:
+  nginx_proxy_manager_data:
+  nginx_proxy_manager_letsencrypt:

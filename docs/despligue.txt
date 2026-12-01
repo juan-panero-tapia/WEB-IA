@@ -1,0 +1,19 @@
+
+usa este documento como guía para desplegar la app en Docker. ".\docs\guia-definitiva.md"
+despliegalo a partir de código fuente y no elimines el volumen de datos
+coge también la carpeta docs y scripp
+al volver a crear la imagen , elimina cualquier conflicto posible con las imágenes presentes en el dispositivo.
+
+
+ 1. Descomprimir el zip y entrar al directorio
+# 2. Copiar SECRET_KEY del backup al .env:
+#    SECRET_KEY=<valor de secret-key.backup>
+# 3. Añadir DEEPSEEK_API_KEY al .env si se usa clave global:
+#    DEEPSEEK_API_KEY=<tu clave>
+# 4. Desplegar (construye imágenes desde código y arranca todo)
+.\scripts\script-maestro.ps1 -Engine podman -Action up -Source code
+# 5. Restaurar usuarios y claves de IA de la base de datos
+.\scripts\restore-users-config-backup.ps1 -Engine podman -BackupName users-config_20260617-153414
+> La DEEPSEEK_API_KEY estaba vacía en tu .env actual — si tienes una clave, añádela ahora al .env antes de volver a exportar, o introdúcela directamente en la nueva máquina por la UI en Admin → Claves de IA.
+
+
